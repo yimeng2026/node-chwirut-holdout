@@ -1,0 +1,55 @@
+{
+  "node": "node-chwirut-holdout",
+  "layer": "L2",
+  "domain": "非线性回归 / 数值可复现基准",
+  "date": "2026-12-03",
+  "claimed_class": "Metric",
+  "free_dials": 3,
+  "observations": 7,
+  "train_points": 47,
+  "interlock": true,
+  "data": "NIST/ITL StRD Chwirut2",
+  "data_source_url": "https://www.itl.nist.gov/div898/strd/nls/data/chwirut2.shtml",
+  "data_raw_sha256": "a325bce0241a4e0d059644b06558095fa06f0765943c559ae0f0b3aeeffe5ffb",
+  "data_canonical_sha256": "7c30427fd05f7a5155bf49b34b413cced8261e4220d67a866a6bd56bd869e494",
+  "provenance_repo": "frontier-breakthrough",
+  "protocol": "chwirut-holdout-protocol.json (frozen_before_any_nonlinear_fit)",
+  "dual_channel": {
+    "impl_a": "scipy curve_fit (original repo protocol)",
+    "impl_b": "independent stdlib Levenberg-Marquardt (this node)",
+    "known_answer_max_rel_error_vs_NIST": 8.21e-11
+  },
+  "holdout_result": {
+    "train_rmse": 3.2247,
+    "holdout_rmse": 2.0196,
+    "ratio_holdout_over_train": 0.6263,
+    "baseline_linear_rmse": 38.9748,
+    "baseline_mean_rmse": 29.0091,
+    "decision_gate_limited_support": true
+  },
+  "must_fail_sentence": "若把训练集砍到3点重拟合后仍对最高距离留出满足 gated 判定（hold_rmse<3·train_rmse 且 <线性基线），则该审计不具备拒绝坏拟合的能力、本节点不成立。",
+  "negative_control": {
+    "degrades": true,
+    "gate_rejects_crippled_fit": true
+  },
+  "evidence_level": "numerically_reproduced",
+  "six_pack": ["README", "verify", "test", "results", "RUN_LOG", "data"],
+  "synthetic": false,
+  "verdict": "Metric (Under Suspicion)",
+  "boundaries": [
+    "单一连续切分、单个NIST数据集的外推检查；非随机交叉验证、非模型族普适检验",
+    "未产生独立超声测量/协方差估计/新物理机制",
+    "NIST认证值仅用于已知答案复现，不作留出证据",
+    "通过判定=仅此切分的有限证据，非普适定律/材料发现/参数内禀性证明"
+  ],
+  "reasons": [
+    "真数据+拟前冻结+双通道独立复算(到8.2e-11)+负对照拒坏拟合+边界明示",
+    "达 numerically_reproduced；未达 externally_validated（无第三方收讫，命题四禁自动跳级）",
+    "数值层为 Metric；超声物理外推机理解释仍属 Indicator，本节点不越界宣称"
+  ],
+  "promotion_path": [
+    "第三方独立复算并收讫 → externally_validated",
+    "换多段/随机切分复现 → 更强泛化证据"
+  ],
+  "target_registry": "evidence-schema/registry/incompleteness-breakpoints.json"
+}
